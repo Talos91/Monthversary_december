@@ -360,20 +360,8 @@
                 </svg>
             </button>
 
-            <!-- Clean Mode Toggle for IG Story / Reel Screen Recording -->
-            <button id="cleanModeBtn" aria-label="Toggle clean screen for recording" class="px-2.5 py-2 rounded-full bg-white/70 hover:bg-white/95 backdrop-blur-md border border-amber-900/10 shadow-sm text-xs font-medium text-stone-700 flex items-center gap-1 transition active:scale-95">
-                <svg class="w-3.5 h-3.5 text-amber-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-                </svg>
-                <span>Story Mode</span>
-            </button>
-        </div>
+            </div>
     </header>
-
-    <!-- Exit Clean Mode Floating Pill (Visible only in Story Mode) -->
-    <button id="exitCleanBtn" class="hidden fixed top-5 right-5 z-40 px-3.5 py-1.5 rounded-full bg-stone-900/65 text-white text-xs backdrop-blur-md shadow-md">
-        Exit Story Mode
-    </button>
 
     <!-- Main Centerpiece: 3D Spinning Rectangular Medallion -->
     <main class="flex-1 flex flex-col items-center justify-center w-full max-w-md z-10 my-auto">
@@ -468,8 +456,6 @@
             const soundToggleBtn = document.getElementById('soundToggleBtn');
             const soundOnIcon = document.getElementById('soundOnIcon');
             const soundOffIcon = document.getElementById('soundOffIcon');
-            const cleanModeBtn = document.getElementById('cleanModeBtn');
-            const exitCleanBtn = document.getElementById('exitCleanBtn');
             const toastBanner = document.getElementById('toastBanner');
             const toastMessage = document.getElementById('toastMessage');
 
@@ -662,18 +648,6 @@
                 soundOnIcon.classList.toggle('hidden', !soundEnabled);
                 soundOffIcon.classList.toggle('hidden', soundEnabled);
                 showToast(soundEnabled ? 'Chime sound on 🔔' : 'Sound muted 🔇');
-            });
-
-            // Clean "Story Mode" Toggle for IG Story / Reel Recording
-            cleanModeBtn.addEventListener('click', () => {
-                document.body.classList.add('clean-mode');
-                exitCleanBtn.classList.remove('hidden');
-                showToast('Clean view active — tap medallion to record!');
-            });
-
-            exitCleanBtn.addEventListener('click', () => {
-                document.body.classList.remove('clean-mode');
-                exitCleanBtn.classList.add('hidden');
             });
 
             // Toast Helper
