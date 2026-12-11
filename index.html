@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <!-- Open Graph Meta Tags for LINE & Instagram Sharing -->
+    <meta property="og:title" content="Happy Monthversary, Amore! ✨">
+    <meta property="og:description" content="Tap the medallion to reveal a special 5-month surprise just for you...">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://talos91.github.io/Monthversary_december/">
+    <meta property="og:image" content="https://talos91.github.io/Monthversary_december/og.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="theme-color" content="#f5efe6">
+
+    <title>Happy Monthversary, Amore ✨</title>
+    <meta name="claude:search" content="A spinning gold pendant keepsake. Tap it to flip from a couple photo to a love note on the back, with sparkles and a soft chime.">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tone.js for gentle metallic chime & shimmer audio -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --gold-light: #f6e299;
+            --gold-mid: #d4af37;
+            --gold-dark: #8c6619;
+            --gold-deep: #5c400b;
+            --parchment: #faf6ee;
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+            background: radial-gradient(circle at 20% 20%, #f7f3eb 0%, #eae3d5 45%, #dfd5c5 100%);
+            position: relative;
+        }
+
+        .font-serif-elegant {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        /* Ambient Courtyard Ivy & Terracotta Glows */
+        .ambient-orb-1 {
+            position: absolute;
+            top: -10%;
+            left: -15%;
+            width: 65vw;
+            height: 65vw;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(138, 168, 130, 0.25) 0%, rgba(138, 168, 130, 0) 70%);
+            filter: blur(30px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .ambient-orb-2 {
+            position: absolute;
+            bottom: -10%;
+            right: -15%;
+            width: 75vw;
+            height: 75vw;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.2) 0%, rgba(212, 175, 55, 0) 70%);
+            filter: blur(35px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* 3D Perspective Container - Vertical Rectangular Pendant (3:4) */
+        .medallion-stage {
+            perspective: 1400px;
+            -webkit-perspective: 1400px;
+            width: min(82vw, 330px);
+            aspect-ratio: 3 / 4;
+            max-height: 58dvh;
+            position: relative;
+            z-index: 10;
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .medallion-stage:active {
+            transform: scale(0.97);
+        }
+
+        /* Subtle idle float */
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+
+        .idle-float {
+            animation: gentleFloat 4.2s ease-in-out infinite;
+        }
+
+        /* Rotating 3D Object */
+        .medallion-spinner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            -webkit-transform-style: preserve-3d;
+            will-change: transform;
+        }
+
+        /* Dynamic floor shadow beneath rectangular pendant */
+        .medallion-shadow {
+            width: 72%;
+            height: 18px;
+            background: radial-gradient(ellipse at center, rgba(68, 49, 20, 0.32) 0%, rgba(68, 49, 20, 0) 72%);
+            border-radius: 50%;
+            margin-top: 14px;
+            transition: transform 0.35s ease, opacity 0.35s ease;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* Shared Face Styling - Rounded Rectangle Locket */
+        .medallion-face {
+            position: absolute;
+            inset: 0;
+            border-radius: 26px;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow:
+                0 18px 38px -10px rgba(72, 48, 12, 0.4),
+                inset 0 2px 5px rgba(255, 250, 230, 0.9),
+                inset 0 -3px 8px rgba(92, 64, 11, 0.65);
+            background: conic-gradient(
+                from 35deg,
+                #b88a28 0deg,
+                #f7e49c 45deg,
+                #c99c36 95deg,
+                #8f6716 145deg,
+                #ebd07a 205deg,
+                #b38320 265deg,
+                #fae8a6 315deg,
+                #b88a28 360deg
+            );
+            padding: 11px;
+        }
+
+        /* Decorative Engraved Rectangular Trim */
+        .medallion-face::before {
+            content: "";
+            position: absolute;
+            inset: 4px;
+            border-radius: 22px;
+            border: 1.5px dashed rgba(255, 248, 220, 0.72);
+            box-shadow: inset 0 0 4px rgba(84, 56, 10, 0.45);
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        /* Metallic Specular Sweep Glint */
+        .specular-glint {
+            position: absolute;
+            inset: 0;
+            border-radius: 26px;
+            background: linear-gradient(
+                115deg,
+                rgba(255, 255, 255, 0) 25%,
+                rgba(255, 252, 235, 0.45) 48%,
+                rgba(255, 255, 255, 0.7) 50%,
+                rgba(255, 252, 235, 0.45) 52%,
+                rgba(255, 255, 255, 0) 75%
+            );
+            background-size: 250% 250%;
+            animation: glintSweep 5.5s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 4;
+            mix-blend-mode: overlay;
+        }
+
+        @keyframes glintSweep {
+            0%, 15% { background-position: 140% 140%; }
+            50%, 100% { background-position: -40% -40%; }
+        }
+
+        /* Front Face (Photo) */
+        .medallion-front {
+            transform: rotateY(0deg) translateZ(2px);
+            -webkit-transform: rotateY(0deg) translateZ(2px);
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .photo-bezel {
+            width: 100%;
+            height: 100%;
+            border-radius: 17px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid #785310;
+            box-shadow:
+                inset 0 4px 12px rgba(0, 0, 0, 0.4),
+                0 1px 2px rgba(255, 244, 196, 0.8);
+            background: linear-gradient(160deg, #e7d8c1 0%, #d2bfa1 50%, #bfa682 100%);
+        }
+
+        .photo-bezel img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 25%;
+            display: block;
+        }
+
+        /* Subtle Top Pendant Bail Ring */
+        .pendant-bail {
+            position: absolute;
+            top: -19px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 5px solid #d4af37;
+            box-shadow:
+                0 4px 8px rgba(72, 48, 12, 0.35),
+                inset 0 2px 3px rgba(255, 248, 214, 0.9);
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Back Face (Clean Pure Warm Ivory Card) */
+        .medallion-back {
+            transform: rotateY(180deg) translateZ(2px);
+            -webkit-transform: rotateY(180deg) translateZ(2px);
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .parchment-core {
+            width: 100%;
+            height: 100%;
+            border-radius: 17px;
+            background: #FAF6EE;
+            border: 2px solid #7c5612;
+            box-shadow:
+                inset 0 3px 12px rgba(102, 71, 18, 0.18),
+                0 1px 3px rgba(255, 245, 204, 0.85);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 11% 9%;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Inner delicate filigree border on back card */
+        .parchment-core::before {
+            content: "";
+            position: absolute;
+            inset: 8px;
+            border-radius: 11px;
+            border: 1px solid rgba(156, 114, 42, 0.25);
+            pointer-events: none;
+        }
+
+        /* Subtle filigree ornament at bottom of back card */
+        .parchment-core::after {
+            content: "❦";
+            position: absolute;
+            bottom: 12px;
+            font-size: 14px;
+            color: rgba(156, 114, 42, 0.38);
+            pointer-events: none;
+        }
+
+        /* Floating Sparkle Particles */
+        .sparkle-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 30;
+            animation: particleFly var(--dur, 1.4s) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes particleFly {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.3) rotate(0deg);
+            }
+            20% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(var(--sc, 1.1)) rotate(var(--rot, 180deg));
+            }
+        }
+
+        /* Pulse Ring Prompt */
+        @keyframes softPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        .prompt-pill {
+            animation: softPulse 2.6s ease-in-out infinite;
+        }
+
+        /* Clean Recording Mode hides UI chrome */
+        body.clean-mode .ui-chrome {
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px);
+        }
+
+        .ui-chrome {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-between py-4 px-4 text-stone-800">
+
+    <!-- Ambient Courtyard Background Orbs -->
+    <div class="ambient-orb-1"></div>
+    <div class="ambient-orb-2"></div>
+
+    <!-- Top Header / Subtle Sound & Clean View Controls -->
+    <header class="w-full max-w-md flex items-center justify-between z-20 ui-chrome">
+        <div class="flex items-center gap-2 bg-white/65 backdrop-blur-md px-3 py-1.5 rounded-full border border-amber-900/10 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+            <span class="text-xs font-medium tracking-wide text-stone-700">5 Months Together</span>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+            <!-- Sound Toggle -->
+            <button id="soundToggleBtn" aria-label="Toggle chime sound" class="p-2 rounded-full bg-white/70 hover:bg-white/95 backdrop-blur-md border border-amber-900/10 shadow-sm text-amber-900 transition active:scale-95">
+                <svg id="soundOnIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+                </svg>
+                <svg id="soundOffIcon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+                </svg>
+            </button>
+
+            <!-- Clean Mode Toggle for IG Story / Reel Screen Recording -->
+            <button id="cleanModeBtn" aria-label="Toggle clean screen for recording" class="px-2.5 py-2 rounded-full bg-white/70 hover:bg-white/95 backdrop-blur-md border border-amber-900/10 shadow-sm text-xs font-medium text-stone-700 flex items-center gap-1 transition active:scale-95">
+                <svg class="w-3.5 h-3.5 text-amber-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+                <span>Story Mode</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Exit Clean Mode Floating Pill (Visible only in Story Mode) -->
+    <button id="exitCleanBtn" class="hidden fixed top-5 right-5 z-40 px-3.5 py-1.5 rounded-full bg-stone-900/65 text-white text-xs backdrop-blur-md shadow-md">
+        Exit Story Mode
+    </button>
+
+    <!-- Main Centerpiece: 3D Spinning Rectangular Medallion -->
+    <main class="flex-1 flex flex-col items-center justify-center w-full max-w-md z-10 my-auto">
+        
+        <div id="medallionWrapper" class="idle-float flex flex-col items-center">
+            <div id="medallionStage" class="medallion-stage" role="button" tabindex="0" aria-label="Spinning Monthversary Medallion. Tap to spin.">
+                
+                <!-- Top Gold Pendant Loop -->
+                <div class="pendant-bail"></div>
+
+                <!-- 3D Rotating Medallion -->
+                <div id="medallionSpinner" class="medallion-spinner">
+
+                    <!-- FRONT FACE: Clean Full Photo + Subtle Floating Pill Badge -->
+                    <div id="medallionFront" class="medallion-face medallion-front">
+                        <div class="specular-glint"></div>
+                        <div class="photo-bezel">
+                            <img 
+                                id="couplePhoto"
+                                src="photo.jpg" 
+                                alt="Happy Monthversary Amore"
+                            />
+
+                            <!-- Subtle bottom gradient & small floating pill badge inside frame -->
+                            <div class="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/45 via-black/15 to-transparent pointer-events-none"></div>
+                            <div class="absolute bottom-3.5 left-1/2 -translate-x-1/2 z-10 pointer-events-none">
+                                <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/88 backdrop-blur-md border border-amber-700/25 shadow-md text-amber-950 text-xs font-semibold whitespace-nowrap">
+                                    Tap to spin ✨
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BACK FACE: Clean Pure Warm Ivory Background & Engraved Love Note -->
+                    <div id="medallionBack" class="medallion-face medallion-back">
+                        <div class="specular-glint"></div>
+                        <div class="parchment-core">
+                            <span class="text-amber-800/65 text-[0.68rem] tracking-[0.25em] uppercase mb-2.5 font-semibold">✦ 5 MONTHS ✦</span>
+                            <h1 class="font-serif-elegant font-bold text-amber-950 text-[1.45rem] sm:text-[1.6rem] leading-tight mb-3.5 tracking-tight">
+                                Happy monthversary, amore!
+                            </h1>
+                            <p class="text-[0.83rem] sm:text-[0.88rem] leading-[1.55] text-stone-800 font-medium mb-3">
+                                Five months of laughs, dark jokes, endless love… and kinky cuddles.
+                            </p>
+                            <p class="text-[0.83rem] sm:text-[0.88rem] leading-[1.55] text-stone-800 font-medium mb-4">
+                                Being with you is the happiest I've ever been, and I couldn't ask for more.
+                            </p>
+                            <p class="font-serif-elegant italic font-bold text-amber-900 text-[1.18rem] sm:text-[1.28rem] leading-snug">
+                                I love you, beluga 😘
+                            </p>
+                            <p class="text-[0.78rem] sm:text-[0.84rem] font-semibold text-amber-950/80 mt-1.5 tracking-wide">
+                                — Your salami
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Realistic Floor Shadow -->
+            <div id="medallionShadow" class="medallion-shadow"></div>
+        </div>
+
+        <!-- Interactive Tap Prompt Cue Below Medallion -->
+        <div class="mt-4 h-9 flex items-center justify-center">
+            <button id="promptPill" class="prompt-pill px-4 py-1.5 rounded-full bg-white/80 hover:bg-white backdrop-blur-md border border-amber-700/20 shadow-sm text-amber-950 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition cursor-pointer">
+                <span id="promptText">Tap medallion to reveal your surprise ✨</span>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Toast Notification Banner (No alert() used) -->
+    <div id="toastBanner" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+        <div class="bg-stone-900/90 text-amber-50 text-xs font-medium px-4 py-2.5 rounded-full shadow-xl backdrop-blur-md flex items-center gap-2 whitespace-nowrap">
+            <span>✨</span>
+            <span id="toastMessage">Link copied! Ready to paste in LINE or IG</span>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const medallionStage = document.getElementById('medallionStage');
+            const medallionSpinner = document.getElementById('medallionSpinner');
+            const medallionFront = document.getElementById('medallionFront');
+            const medallionBack = document.getElementById('medallionBack');
+            const medallionWrapper = document.getElementById('medallionWrapper');
+            const medallionShadow = document.getElementById('medallionShadow');
+            const promptPill = document.getElementById('promptPill');
+            const promptText = document.getElementById('promptText');
+
+            const soundToggleBtn = document.getElementById('soundToggleBtn');
+            const soundOnIcon = document.getElementById('soundOnIcon');
+            const soundOffIcon = document.getElementById('soundOffIcon');
+            const cleanModeBtn = document.getElementById('cleanModeBtn');
+            const exitCleanBtn = document.getElementById('exitCleanBtn');
+            const toastBanner = document.getElementById('toastBanner');
+            const toastMessage = document.getElementById('toastMessage');
+
+            // Explicit JavaScript visibility sync based on exact rotation angle (prevents mobile WebView mirrored bleed-through)
+            function syncFaceVisibility(angleDeg) {
+                const rad = (angleDeg * Math.PI) / 180;
+                const isFrontFacing = Math.cos(rad) >= 0;
+
+                if (isFrontFacing) {
+                    medallionFront.style.visibility = 'visible';
+                    medallionFront.style.opacity = '1';
+                    medallionFront.style.pointerEvents = 'auto';
+
+                    medallionBack.style.visibility = 'hidden';
+                    medallionBack.style.opacity = '0';
+                    medallionBack.style.pointerEvents = 'none';
+                } else {
+                    medallionFront.style.visibility = 'hidden';
+                    medallionFront.style.opacity = '0';
+                    medallionFront.style.pointerEvents = 'none';
+
+                    medallionBack.style.visibility = 'visible';
+                    medallionBack.style.opacity = '1';
+                    medallionBack.style.pointerEvents = 'auto';
+                }
+            }
+
+            let currentAngle = 0;
+            let isBackRevealed = false;
+            let isSpinning = false;
+            let soundEnabled = true;
+            let synth = null;
+
+            // Ensure initial visibility state is locked in
+            syncFaceVisibility(0);
+
+            // Initialize Tone.js gentle metallic chime synth on first interaction
+            function initAudio() {
+                if (!synth && typeof Tone !== 'undefined') {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: 'sine' },
+                        envelope: {
+                            attack: 0.02,
+                            decay: 0.45,
+                            sustain: 0.05,
+                            release: 1.2
+                        },
+                        volume: -12
+                    }).toDestination();
+                }
+            }
+
+            function playSpinChime(revealingNote) {
+                if (!soundEnabled) return;
+                try {
+                    initAudio();
+                    if (Tone.context.state !== 'running') {
+                        Tone.start();
+                    }
+                    const now = Tone.now();
+                    if (revealingNote) {
+                        synth.triggerAttackRelease('E5', '8n', now);
+                        synth.triggerAttackRelease('G#5', '8n', now + 0.08);
+                        synth.triggerAttackRelease('B5', '4n', now + 0.16);
+                        synth.triggerAttackRelease('E6', '2n', now + 0.28);
+                    } else {
+                        synth.triggerAttackRelease('B5', '8n', now);
+                        synth.triggerAttackRelease('G#5', '8n', now + 0.09);
+                        synth.triggerAttackRelease('E5', '4n', now + 0.18);
+                    }
+                } catch (e) {
+                    // Fail silently if audio blocked by browser policy
+                }
+            }
+
+            // Spawn celebratory golden sparkles & hearts around the medallion
+            function spawnSparkles(count = 22) {
+                const rect = medallionStage.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                const symbols = ['✨', '💛', '🤍', '✦', '🌿', '💫'];
+
+                for (let i = 0; i < count; i++) {
+                    const el = document.createElement('div');
+                    el.className = 'sparkle-particle';
+                    el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                    el.style.fontSize = `${12 + Math.random() * 14}px`;
+
+                    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                    const startRadius = (rect.width * 0.36) + Math.random() * 20;
+                    const travelDist = 65 + Math.random() * 95;
+
+                    const startX = centerX + Math.cos(angle) * startRadius;
+                    const startY = centerY + Math.sin(angle) * startRadius;
+
+                    const tx = Math.cos(angle) * travelDist;
+                    const ty = Math.sin(angle) * travelDist - 25;
+
+                    el.style.left = `${startX}px`;
+                    el.style.top = `${startY}px`;
+                    el.style.setProperty('--tx', `${tx}px`);
+                    el.style.setProperty('--ty', `${ty}px`);
+                    el.style.setProperty('--rot', `${(Math.random() - 0.5) * 320}deg`);
+                    el.style.setProperty('--sc', `${0.8 + Math.random() * 0.7}`);
+                    el.style.setProperty('--dur', `${1.0 + Math.random() * 0.8}s`);
+
+                    document.body.appendChild(el);
+                    setTimeout(() => el.remove(), 1900);
+                }
+            }
+
+            // Spring-eased animation curve matching cubic-bezier(0.22, 1.12, 0.36, 1) driven via requestAnimationFrame
+            // Driving rotation in rAF guarantees exact synchronization between transform angle and front/back visibility on every mobile WebView!
+            function easeOutBack(t) {
+                const c1 = 1.45;
+                const c3 = c1 + 1;
+                return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+            }
+
+            function triggerMedallionSpin() {
+                if (isSpinning) return;
+                isSpinning = true;
+
+                if (navigator.vibrate) {
+                    navigator.vibrate(18);
+                }
+
+                medallionWrapper.classList.remove('idle-float');
+
+                const startAngle = currentAngle;
+                const spinDelta = 1260; // 3.5 full rotations (3 * 360 + 180)
+                const targetAngle = startAngle + spinDelta;
+                isBackRevealed = !isBackRevealed;
+
+                playSpinChime(isBackRevealed);
+
+                medallionShadow.style.transform = 'scale(0.82)';
+                medallionShadow.style.opacity = '0.55';
+
+                const duration = 1650;
+                const startTime = performance.now();
+                let sparklesFired = false;
+
+                function animateSpin(now) {
+                    const elapsed = now - startTime;
+                    const progress = Math.min(elapsed / duration, 1);
+                    const eased = easeOutBack(progress);
+                    const angleNow = startAngle + spinDelta * eased;
+
+                    medallionSpinner.style.transform = `rotateY(${angleNow}deg)`;
+                    syncFaceVisibility(angleNow);
+
+                    if (!sparklesFired && progress >= 0.58) {
+                        sparklesFired = true;
+                        spawnSparkles(isBackRevealed ? 26 : 14);
+                        medallionShadow.style.transform = 'scale(1)';
+                        medallionShadow.style.opacity = '1';
+                    }
+
+                    if (progress < 1) {
+                        requestAnimationFrame(animateSpin);
+                    } else {
+                        currentAngle = targetAngle;
+                        medallionSpinner.style.transform = `rotateY(${currentAngle}deg)`;
+                        syncFaceVisibility(currentAngle);
+                        isSpinning = false;
+                        medallionWrapper.classList.add('idle-float');
+                        promptText.textContent = isBackRevealed 
+                            ? 'Tap again to see our photo 📸' 
+                            : 'Tap medallion to reveal your surprise ✨';
+                    }
+                }
+
+                requestAnimationFrame(animateSpin);
+            }
+
+            // Event Listeners for Medallion & Prompt Pill
+            medallionStage.addEventListener('click', triggerMedallionSpin);
+            promptPill.addEventListener('click', triggerMedallionSpin);
+            medallionStage.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    triggerMedallionSpin();
+                }
+            });
+
+            // Sound Toggle
+            soundToggleBtn.addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                soundOnIcon.classList.toggle('hidden', !soundEnabled);
+                soundOffIcon.classList.toggle('hidden', soundEnabled);
+                showToast(soundEnabled ? 'Chime sound on 🔔' : 'Sound muted 🔇');
+            });
+
+            // Clean "Story Mode" Toggle for IG Story / Reel Recording
+            cleanModeBtn.addEventListener('click', () => {
+                document.body.classList.add('clean-mode');
+                exitCleanBtn.classList.remove('hidden');
+                showToast('Clean view active — tap medallion to record!');
+            });
+
+            exitCleanBtn.addEventListener('click', () => {
+                document.body.classList.remove('clean-mode');
+                exitCleanBtn.classList.add('hidden');
+            });
+
+            // Toast Helper
+            let toastTimeout;
+            function showToast(msg) {
+                toastMessage.textContent = msg;
+                toastBanner.classList.remove('opacity-0', 'translate-y-2');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toastBanner.classList.add('opacity-0', 'translate-y-2');
+                }, 2800);
+            }
+
+                    });
+    </script>
+</body>
+</html>
